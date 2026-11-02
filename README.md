@@ -35,3 +35,41 @@ bodies on port 3000, and a configurable number of workers pull items off the
 queue. If a worker is already waiting, the item is handed over immediately.
 Otherwise it stays buffered until the next `dequeue`. A companion client posts
 one JSON payload to that server.
+
+### Fail-Safe Socket
+
+A TCP client that keeps sending when the server is down. The socket moves
+between an offline state and an online state. Offline, each `send` is queued
+and the connection is retried every five seconds. Online, queued messages are
+written in order, and a failed write drops the socket back to offline with
+the unsent item still at the head of the queue. A small server reads
+newline-delimited JSON on port 4545, and a sample client posts process memory
+usage on that same interval.
+
+### HTTP Client Cache
+
+A `Proxy` around the global `fetch` that stores responses in memory. The cache
+key is the HTTP method plus a normalized URL, so a `URL` object and the
+equivalent string share one entry. A later call with the same key returns the
+stored `Response` instead of calling `fetch` again.
+
+### Timestamped Logs
+
+Two `Proxy` wrappers around `console`. One prefixes `log`, `info`, `error`,
+and `debug` with an ISO timestamp and leaves every other property untouched.
+The other adds `red`, `yellow`, and `green`, which print their arguments in
+the matching ANSI color.
+
+### Virtual Filesystem
+
+An in-memory stand-in for a small slice of `node:fs`. `writeFile` stores the
+contents of a path in a `Map`, and `readFile` returns them as a `Buffer` or
+as a string when an encoding is given. A missing path throws an error shaped
+like Node's `ENOENT`.
+
+### Lazy Buffer
+
+A buffer that does not allocate until the first `write`. That call creates a
+`Buffer` of the requested size, copies the buffer's other methods onto the
+wrapper, and writes the data. Later calls use the real buffer, so the
+allocation is paid only when there is something to store.
