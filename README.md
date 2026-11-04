@@ -73,3 +73,14 @@ A buffer that does not allocate until the first `write`. That call creates a
 `Buffer` of the requested size, copies the buffer's other methods onto the
 wrapper, and writes the data. Later calls use the real buffer, so the
 allocation is paid only when there is something to store.
+
+### My Iterator
+
+A chainable iterator in the spirit of the native `Iterator` helpers. `from`
+adopts a `next` function onto a fresh instance, and a subclass can supply
+`next` instead. `map` and `filter` stay lazy: each returns a new iterator that
+pulls from the previous one, and `filter` walks ahead until a value passes,
+without buffering the rejected ones. `reduce` and `toArray` are the eager end
+of the chain. The iterator is also iterable, and it can be walked once because
+it returns itself from `[Symbol.iterator]`. The sample sequence counts from 0
+through 10, leaves one step without a value, drops that step, and sums the rest.
