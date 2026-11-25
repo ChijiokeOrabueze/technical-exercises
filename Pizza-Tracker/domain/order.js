@@ -6,7 +6,7 @@ export class Order {
   #eta;
   #createdAt;
   #updatedAt;
-  static #symbol = new Symbol();
+  static #symbol = Symbol();
   static PIZZA_TYPES = {
     pepperoni: "pepperoni",
     large: "large",
@@ -81,5 +81,23 @@ export class Order {
       updatedAt,
       eta,
     );
+  }
+
+  canDeliver() {
+    return this.#status === "pending";
+  }
+
+  markAsDelivered(now) {
+    if (!this.canDeliver()) throw new Error("Already delivered");
+
+    this.#status = "delivered";
+    this.#updatedAt = now;
+  }
+
+  updateEta(eta, now) {
+    if (!this.canDeliver()) throw new Error("Already delivered");
+
+    this.#eta = eta;
+    this.#updatedAt = now;
   }
 }
