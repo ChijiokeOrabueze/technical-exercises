@@ -35,8 +35,27 @@ export class Db {
   }
 
   async #query(sql, params) {
-    const db = await this.connect();
+    const db = await this.#connect();
 
     return db.prepare(sql).all(params);
+  }
+
+  createOrder(order) {
+    this.#query(
+      `
+      INSERT INTO order (id, customer_name, pizza_type, status, eta, created_at, updated_at) VALUES (
+        :id, :customerName, :pizzaType, :status, :eta, :createdAt, :updatedAt
+      )
+    `,
+      {
+        id: order.id,
+        customerName: order.customerName,
+        pizzaType: order.pizzaType,
+        status: order.status,
+        eta: order.eta,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+      },
+    );
   }
 }

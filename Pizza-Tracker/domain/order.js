@@ -1,0 +1,85 @@
+export class Order {
+  #id;
+  #customerName;
+  #pizzaType;
+  #status;
+  #eta;
+  #createdAt;
+  #updatedAt;
+  static #symbol = new Symbol();
+  static PIZZA_TYPES = {
+    pepperoni: "pepperoni",
+    large: "large",
+  };
+
+  constructor(
+    token,
+    id,
+    customerName,
+    pizzaType,
+    status,
+    createdAt,
+    updatedAt,
+    eta,
+  ) {
+    if (token !== Order.#symbol)
+      throw new Error("Order constructor is private");
+
+    this.#id = id;
+    this.#customerName = customerName;
+    this.#pizzaType = pizzaType;
+    this.#status = status;
+    this.#eta = eta;
+    this.#createdAt = createdAt;
+    this.#updatedAt = updatedAt;
+  }
+
+  get id() {
+    return this.#id;
+  }
+  get customerName() {
+    return this.#customerName;
+  }
+  get pizzaType() {
+    return this.#pizzaType;
+  }
+  get status() {
+    return this.#status;
+  }
+  get eta() {
+    return this.#eta;
+  }
+  get createdAt() {
+    return this.#createdAt;
+  }
+  get updatedAt() {
+    return this.#updatedAt;
+  }
+
+  static create(id, customerName, pizzaType, now) {
+    if (!(pizzaType in this.PIZZA_TYPES)) throw new Error("Invalid pizza type");
+
+    return new Order(this.#symbol, id, customerName, pizzaType, "pending", now);
+  }
+
+  static reconstruct(
+    id,
+    customerName,
+    pizzaType,
+    status,
+    eta,
+    createdAt,
+    updatedAt,
+  ) {
+    return new Order(
+      this.#symbol,
+      id,
+      customerName,
+      pizzaType,
+      status,
+      createdAt,
+      updatedAt,
+      eta,
+    );
+  }
+}
