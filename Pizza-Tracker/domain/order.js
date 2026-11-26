@@ -12,6 +12,11 @@ export class Order {
     large: "large",
   };
 
+  static ORDER_STATUS = {
+    pending: "pending",
+    delivered: "delivered",
+  };
+
   constructor(
     token,
     id,
@@ -59,7 +64,14 @@ export class Order {
   static create(id, customerName, pizzaType, now) {
     if (!(pizzaType in this.PIZZA_TYPES)) throw new Error("Invalid pizza type");
 
-    return new Order(this.#symbol, id, customerName, pizzaType, "pending", now);
+    return new Order(
+      this.#symbol,
+      id,
+      customerName,
+      pizzaType,
+      this.ORDER_STATUS.pending,
+      now,
+    );
   }
 
   static reconstruct(
@@ -84,13 +96,13 @@ export class Order {
   }
 
   canDeliver() {
-    return this.#status === "pending";
+    return this.#status === Order.ORDER_STATUS.pending;
   }
 
   markAsDelivered(now) {
     if (!this.canDeliver()) throw new Error("Already delivered");
 
-    this.#status = "delivered";
+    this.#status = Order.ORDER_STATUS.delivered;
     this.#updatedAt = now;
   }
 
