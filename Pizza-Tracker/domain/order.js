@@ -1,3 +1,5 @@
+import { stringifyDate } from "../infra/utils.js";
+
 export class Order {
   #id;
   #customerName;
@@ -59,6 +61,14 @@ export class Order {
   }
   get updatedAt() {
     return this.#updatedAt;
+  }
+
+  get stringifyCreatedAt() {
+    return stringifyDate(this.createdAt);
+  }
+
+  get stringifiedUpdatedAt() {
+    return this.updatedAt ? stringifyDate(this.updatedAt) : undefined;
   }
 
   get data() {

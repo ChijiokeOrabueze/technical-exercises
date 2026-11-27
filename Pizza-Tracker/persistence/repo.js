@@ -10,11 +10,15 @@ export class Repo {
   }
 
   async #query(sql, params = {}) {
-    return this.#db.prepare(sql).all(params);
+    return await this.#db.prepare(sql).all(params);
+  }
+
+  async #run(sql, params = {}) {
+    return await this.#db.prepare(sql).run(params);
   }
 
   async createOrder(order) {
-    await this.#query(
+    await this.#run(
       `
       INSERT INTO pizza_order (id, customer_name, pizza_type, status, eta, created_at, updated_at) VALUES (
         :id, :customerName, :pizzaType, :status, :eta, :createdAt, :updatedAt
@@ -26,8 +30,8 @@ export class Repo {
         pizzaType: order.pizzaType,
         status: order.status,
         eta: order.eta ?? null,
-        createdAt: order.createdAt.toISOString(),
-        updatedAt: order.updatedAt?.toISOString() || null,
+        createdAt: order.stringifyCreatedAt,
+        updatedAt: order.stringifiedUpdatedAt ?? null,
       },
     );
   }
@@ -65,13 +69,13 @@ export class Repo {
       columUpdates.push("eta = :eta");
     }
 
-    const createdAt = order.createdAt.toISOString();
+    const createdAt = order.stringifyCreatedAt;
     if (createdAt !== previousRawOrder.createdAt) {
       updates.createdAt = createdAt;
       columUpdates.push("created_at = :createdAt");
     }
 
-    const updatedAt = order.updatedAt?.toISOString();
+    const updatedAt = order.stringifiedUpdatedAt;
     if (updatedAt !== (previousRawOrder.updatedAt || null)) {
       updates.updatedAt = updatedAt;
       columUpdates.push("updated_at = :updatedAt");
@@ -81,7 +85,7 @@ export class Repo {
 
     updates.previousId = previousRawOrder.id;
 
-    await this.#query(
+    await this.#run(
       `
       UPDATE pizza_order SET ${columUpdates.join(", ")} WHERE id = :previousId
     `,

@@ -7,3 +7,7 @@ export function generateUUID() {
 export function getDate(date) {
   return date ? new Date(date) : new Date();
 }
+
+export function stringifyDate(date) {
+  return getDate(date).toISOString();
+}
