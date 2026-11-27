@@ -1,13 +1,16 @@
 import { join } from "node:path";
-import { Db } from "./persistence/db.js";
+import { Repo } from "./persistence/repo.js";
 import { PizzaTracker } from "./services/pizza-tracker.js";
 import { Order } from "./domain/order.js";
+import { DatabaseSync } from "node:sqlite";
+import { createTables } from "./persistence/setup.js";
 
-const db = new Db(join(import.meta.dirname, "store.app"));
+const db = new DatabaseSync(join(import.meta.dirname, "store.app"));
+await createTables(db);
 
-await db.createTables();
+const repo = new Repo(db);
 
-const pizzaTracker = new PizzaTracker(db);
+const pizzaTracker = new PizzaTracker(repo);
 
 // await pizzaTracker.placeOrder("mandy", Order.PIZZA_TYPES.pepperoni);
 

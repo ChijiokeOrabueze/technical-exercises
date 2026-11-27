@@ -1,45 +1,16 @@
-import { DatabaseSync } from "node:sqlite";
 import { getDate } from "../infra/utils.js";
 import { Order } from "../domain/order.js";
 
-export class Db {
-  #path;
+export class Repo {
   #db;
   #orders = new WeakMap();
 
-  constructor(path) {
-    this.#path = path;
-    this.#db = null;
-  }
-
-  async createTables() {
-    const db = await this.#connect();
-
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS pizza_order (
-            id TEXT PRIMARY KEY,
-            customer_name TEXT NOT NULL,
-            pizza_type TEXT NOT NULL,
-            status TEXT NOT NULL,
-            eta REAL,
-            created_at TIMESTAMP NOT NULL,
-            updated_at TIMESTAMP
-        )
-    `);
-  }
-
-  async #connect() {
-    if (this.#db) return this.#db;
-
-    this.#db = new DatabaseSync(this.#path || ":memory:");
-
-    return this.#db;
+  constructor(db) {
+    this.#db = db;
   }
 
   async #query(sql, params = {}) {
-    const db = await this.#connect();
-
-    return db.prepare(sql).all(params);
+    return this.#db.prepare(sql).all(params);
   }
 
   async createOrder(order) {
@@ -150,7 +121,7 @@ export class Db {
       customer_name,
       pizza_type,
       status,
-      eta,
+      eta ?? undefined,
       getDate(created_at),
       updated_at ? getDate(updated_at) : undefined,
     );

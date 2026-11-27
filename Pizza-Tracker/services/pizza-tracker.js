@@ -2,10 +2,10 @@ import { Order } from "../domain/order.js";
 import { generateUUID, getDate } from "../infra/utils.js";
 
 export class PizzaTracker {
-  #db;
+  #repo;
 
-  constructor(db) {
-    this.#db = db;
+  constructor(repo) {
+    this.#repo = repo;
   }
 
   async placeOrder(
@@ -21,30 +21,30 @@ export class PizzaTracker {
       getCurrentDate(),
     );
 
-    await this.#db.createOrder(order);
+    await this.#repo.createOrder(order);
   }
 
   async getOrders() {
-    return await this.#db.getOrders();
+    return await this.#repo.getOrders();
   }
 
   async markAsDelivered(id, getCurrentDate = getDate) {
-    const order = await this.#db.getOrderById(id);
+    const order = await this.#repo.getOrderById(id);
 
     if (!order) throw new Error("Order not found");
 
     order.markAsDelivered(getCurrentDate());
 
-    await this.#db.updateOrder(order);
+    await this.#repo.updateOrder(order);
   }
 
   async updateEta(id, eta, getCurrentDate = getDate) {
-    const order = await this.#db.getOrderById(id);
+    const order = await this.#repo.getOrderById(id);
 
     if (!order) throw new Error("Order not found");
 
     order.updateEta(eta, getCurrentDate());
 
-    await this.#db.updateOrder(order);
+    await this.#repo.updateOrder(order);
   }
 }

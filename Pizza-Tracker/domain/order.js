@@ -61,6 +61,18 @@ export class Order {
     return this.#updatedAt;
   }
 
+  get data() {
+    return {
+      id: this.id,
+      customerName: this.customerName,
+      pizzaType: this.pizzaType,
+      status: this.status,
+      eta: this.eta,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+    };
+  }
+
   static create(id, customerName, pizzaType, now) {
     if (!(pizzaType in this.PIZZA_TYPES)) throw new Error("Invalid pizza type");
 
