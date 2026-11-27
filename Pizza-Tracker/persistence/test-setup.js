@@ -1,3 +1,13 @@
+/**
+ * Delete every application table and reclaim the file.
+ *
+ * Foreign keys are turned off for the duration so the deletes do not
+ * depend on order. The `sqlite_sequence` table is cleared too, when it
+ * exists, so autoincrement counters start over. Used by the service tests
+ * between cases.
+ *
+ * @param {import("node:sqlite").DatabaseSync} db
+ */
 export async function truncateAllTables(db) {
   db.exec("PRAGMA foreign_keys = OFF;");
   db.exec("BEGIN TRANSACTION;");
@@ -40,6 +50,13 @@ export async function truncateAllTables(db) {
   db.exec("VACUUM;");
 }
 
+/**
+ * Insert a plain order object. `Date` values are stored as ISO strings,
+ * and missing values are stored as null.
+ *
+ * @param {Record<string, unknown>} order
+ * @param {import("node:sqlite").DatabaseSync} db
+ */
 export async function createOrder(order, db) {
   const data = Object.fromEntries(
     Object.entries(order).map(([key, value]) => [

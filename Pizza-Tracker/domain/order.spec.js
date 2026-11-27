@@ -1,3 +1,8 @@
+/**
+ * Domain tests for Order. They build orders with `create` and `reconstruct`
+ * and never touch the database. Covered paths are a valid create, a rejected
+ * pizza type, reconstruction, and the pending-only rules for delivery and ETA.
+ */
 import { describe, it, suite } from "node:test";
 import { Order } from "./order.js";
 import assert from "node:assert/strict";

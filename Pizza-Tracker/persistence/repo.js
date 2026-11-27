@@ -1,22 +1,50 @@
 import { getDate } from "../infra/utils.js";
 import { Order } from "../domain/order.js";
 
+/**
+ * SQLite storage for pizza orders.
+ *
+ * Inserts write the whole row. Updates write only the columns that differ
+ * from the row captured when that order was loaded with `getOrderById`.
+ * The captured row is kept in a `WeakMap` keyed by the `Order` instance,
+ * so an order that did not come from `getOrderById` cannot be updated.
+ */
 export class Repo {
   #db;
   #orders = new WeakMap();
 
+  /**
+   * @param {import("node:sqlite").DatabaseSync} db
+   */
   constructor(db) {
     this.#db = db;
   }
 
+  /**
+   * Run a read and return every matching row.
+   *
+   * @param {string} sql
+   * @param {Record<string, unknown>} [params]
+   */
   async #query(sql, params = {}) {
     return await this.#db.prepare(sql).all(params);
   }
 
+  /**
+   * Run a write.
+   *
+   * @param {string} sql
+   * @param {Record<string, unknown>} [params]
+   */
   async #run(sql, params = {}) {
     return await this.#db.prepare(sql).run(params);
   }
 
+  /**
+   * Insert one new order. Dates are stored as ISO strings.
+   *
+   * @param {Order} order
+   */
   async createOrder(order) {
     await this.#run(
       `
@@ -36,6 +64,14 @@ export class Repo {
     );
   }
 
+  /**
+   * Persist the fields that differ from the row this order was loaded from.
+   *
+   * Does nothing when no column changed. Throws when the order was never
+   * loaded through `getOrderById`.
+   *
+   * @param {Order} order
+   */
   async updateOrder(order) {
     const previousRawOrder = this.#orders.get(order);
 
@@ -64,6 +100,7 @@ export class Repo {
       columUpdates.push("status = :status");
     }
 
+    // A missing ETA is `undefined` on the order and `null` on the row.
     if (order.eta !== (previousRawOrder.eta ?? undefined)) {
       updates.eta = order.eta;
       columUpdates.push("eta = :eta");
@@ -93,6 +130,11 @@ export class Repo {
     );
   }
 
+  /**
+   * Every order as a plain object. Dates come back as `Date`s.
+   * This path does not return `Order` instances and does not register
+   * them for a later update.
+   */
   async getOrders() {
     const rawOrders = await this.#query(`
         SELECT * FROM pizza_order
@@ -109,6 +151,12 @@ export class Repo {
     }));
   }
 
+  /**
+   * Load one order and remember the raw row for `updateOrder`.
+   *
+   * @param {string} id
+   * @returns {Promise<Order | null>}
+   */
   async getOrderById(id) {
     const [rawOrder] = await this.#query(
       `SELECT * FROM pizza_order WHERE id = :id`,

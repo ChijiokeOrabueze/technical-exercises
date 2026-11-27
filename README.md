@@ -84,3 +84,42 @@ without buffering the rejected ones. `reduce` and `toArray` are the eager end
 of the chain. The iterator is also iterable, and it can be walked once because
 it returns itself from `[Symbol.iterator]`. The sample sequence counts from 0
 through 10, leaves one step without a value, drops that step, and sums the rest.
+
+### Async Queue
+
+An async iterable queue. `enqueue` appends an item, and `done` closes the
+queue without dropping what is already buffered. Consumers use `for await`.
+Each poll looks again on the next event-loop turn until an item is available
+or the queue is closed, and several consumers race for the item at the front.
+The sample starts four workers, each of which pauses briefly to stand in for
+work, while a timer drops ten items onto the queue and then closes it.
+
+### Logger
+
+Three ways to send the same leveled calls to different outputs. The middleware
+logger runs every message through a chain: a timestamp and level, a write to
+the console, a single string, then a line appended to one file. The template
+logger leaves `log`, `info`, `debug`, `warn`, and `error` unimplemented on the
+base class and installs them on a console logger and a file logger; the file
+logger writes each level to its own file. The strategy logger stamps each
+message and then delegates. A console strategy forwards to `console`, and a
+file strategy appends every level to one log file.
+
+### Warehouse Item
+
+A state machine for an item moving through a warehouse. It starts arriving.
+`store` is legal only in that state, and it records a location. `deliver` is
+legal only while the item is stored, and it records the address and clears
+the location. Either call from the wrong state throws. `describe` reports
+where the item is now.
+
+### Pizza Tracker
+
+A small order tracker split into a domain model, a service, and a SQLite
+repository. An order is created pending, for pepperoni or large, and the
+constructor is closed: `create` and `reconstruct` are the two ways in.
+Delivery and an ETA change are allowed only while the order is still pending.
+The repository inserts a row and, on update, writes only the columns that
+differ from the row loaded earlier. The service places orders, lists them,
+marks them delivered, and updates an ETA. Node's test runner covers the
+domain model on its own and the service against an in-memory database.

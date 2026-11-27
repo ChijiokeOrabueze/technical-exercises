@@ -1,3 +1,9 @@
+/**
+ * Service tests for PizzaTracker against an in-memory SQLite database.
+ * The schema is created once. Each test starts from an empty table, and
+ * the id and the clock are injected so the assertions do not depend on
+ * `randomUUID` or the current time.
+ */
 import { after, afterEach, before, describe, it, suite } from "node:test";
 import { Repo } from "../persistence/repo.js";
 import { createOrder, truncateAllTables } from "../persistence/test-setup.js";
