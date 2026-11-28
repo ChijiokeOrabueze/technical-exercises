@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 const Input = (label, name, type = "text") => {
   return `
     <div style='width: 100%; display: flex; flex-direction: column; gap: 2px;'>
-      <label htmlFor=${name}>${label}</label>
+      <label for=${name}>${label}</label>
       <input style='width: 100%; height: 30px;' id=${name} name=${name} type=${type} />
     </div>
   `;
