@@ -123,3 +123,22 @@ The repository inserts a row and, on update, writes only the columns that
 differ from the row loaded earlier. The service places orders, lists them,
 marks them delivered, and updates an ETA. Node's test runner covers the
 domain model on its own and the service against an in-memory database.
+
+### Spammers Heaven
+
+A signup page served by Node's `http` module, with a Playwright test for the
+form. `GET /` renders a name, username, and email form. `POST /submit` reads
+the URL-encoded body and answers with a 303 redirect to `/thank-you`, carrying
+the submitted name in the query string. That page greets the subscriber. The
+test fills the three fields, submits, and expects the confirmation text.
+Playwright targets `http://localhost:8080`, where the server listens.
+
+### Async Initializer
+
+A proxy that lets callers use a client before its connection has finished.
+The connection starts when the proxy is created, and overlapping calls to the
+connect method share that one attempt. Methods named in a guarded list wait
+until the attempt settles, then run. A failed connection rejects the waiting
+calls. Every other method, and every plain property, passes through at once.
+The sample database guards `query` and leaves `scream` unguarded, so a query
+issued during the connection delay is queued while a scream runs immediately.
