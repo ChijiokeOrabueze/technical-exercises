@@ -1,0 +1,20 @@
+{
+  "name": "request-batching-caching",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Chijioke Orabueze",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "level": "^10.0.0",
+    "nanoid": "^6.0.2"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0"
+  }
+}
