@@ -1,0 +1,11 @@
+node_modules
+Request-Batching-Caching/sales
+
+# macOS Finder metadata
+.DS_Store
+
+# Logger exercise output, and other runtime logs
+*.log
+
+# SQLite file created by the Pizza Tracker exercise
+Pizza-Tracker/store.app
